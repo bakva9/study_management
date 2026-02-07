@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+
+{% block header %}
+{% endblock header %}
+
+{% block content %}
+<div>
+    <ul>
+        <li>{{ object.title }}</li>
+        <li>{{ object.content }}</li>
+        <li>{{ object.category }}</li>
+        <li>{{ object.content }}</li>
+        <li>{{ object.memo }}</li>
+        <li>{{ object.duration }}</li>
+        <li>{{ object.date }}</li>
+    </ul>
+</div>
+<a href="{% url "study_management:list" %}" class="btn btn-primary">戻る</a>
+{% endblock content %}
+

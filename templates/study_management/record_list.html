@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+
+{% block header %}
+    <title>学習記録一覧</title>
+{% endblock  %}
+
+{% block content %}
+    {% for record in object_list %}
+    <p>
+        {{ record.date }}
+        <a href="{% url "study_management:detail" record.pk%} ">{{ record.title }}</a>
+        <a href="{% url "study_management:delete" record.pk %}">削除</a>
+    </p>
+    {% endfor %}
+    <a href="{% url "study_management:register" %}" class="btn btn-primary">学習を記録する</a><br>
+    <a href="{% url 'study_management:index' %}">戻る</a>
+{% endblock  %}

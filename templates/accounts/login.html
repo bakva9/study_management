@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+
+{% block header %}
+{% endblock  %}
+
+{% block content %}
+    <title>ログイン</title>
+    <form method="POST">
+        {% csrf_token %}
+        {{ form.non_field_errors}}
+        {% for fields in form  %}
+            {{ fields.label }}
+            {{ fields }}
+            {{ fields.errors}}
+            <br>
+        {% endfor %}
+        <div>
+            <button type="submit" class="btn btn-primary">ログイン</button>
+            <a href="{% url "accounts:signup" %}" class="btn btn-primary">初めて利用する方はこちら</a>
+        </div>
+    </form>
+{% endblock  %}
+

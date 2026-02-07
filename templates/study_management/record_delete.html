@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+
+{% block header %}
+{% endblock header %}
+
+{% block content %}
+<div>
+    <p>この記録を削除してよろしいですか？</p>
+    <p>タイトル：{{ object.title}}</p>
+    <p>学習内容：{{ object.content}}</p>
+    <p>学習メモ：{{ object.memo}}</p>
+    <p>学習時間：{{ object.duration}}</p>
+    <p>学習日：{{ object.date}}</p>
+</div>
+<form method="POST" action="{% url "study_management:delete" object.pk%}">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-primary">削除</button>
+</form>
+<a href="{% url "study_management:list" %}">戻る</a>
+{% endblock content %}
+
+
