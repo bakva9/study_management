@@ -1,20 +1,58 @@
 {% extends "base.html" %}
 
-{% block header %}
-{% endblock header %}
+{% block title %}{{ object.title }} - 学習進捗管理アプリ{% endblock %}
 
 {% block content %}
-<div>
-    <ul>
-        <li>{{ object.title }}</li>
-        <li>{{ object.content }}</li>
-        <li>{{ object.category }}</li>
-        <li>{{ object.content }}</li>
-        <li>{{ object.memo }}</li>
-        <li>{{ object.duration }}</li>
-        <li>{{ object.date }}</li>
-    </ul>
+<div class="page-header">
+  <h1><i class="bi bi-journal-text"></i> 学習記録詳細</h1>
 </div>
-<a href="{% url "study_management:list" %}" class="btn btn-primary">戻る</a>
-{% endblock content %}
 
+<div class="row">
+  <div class="col-lg-8">
+    <div class="card">
+      <div class="card-header bg-white py-3">
+        <h5 class="mb-0">{{ object.title }}</h5>
+      </div>
+      <div class="card-body p-4">
+        <dl class="detail-list">
+          <dt><i class="bi bi-bookmark"></i> カテゴリ</dt>
+          <dd><span class="badge-category">{{ object.category }}</span></dd>
+
+          <dt><i class="bi bi-card-text"></i> 学習内容</dt>
+          <dd>{{ object.content }}</dd>
+
+          <dt><i class="bi bi-sticky"></i> 学習メモ</dt>
+          <dd>{{ object.memo }}</dd>
+
+          <dt><i class="bi bi-clock"></i> 学習時間</dt>
+          <dd>{{ object.duration }} 時間</dd>
+
+          <dt><i class="bi bi-calendar-event"></i> 学習日</dt>
+          <dd>{{ object.date|date:"Y年m月d日" }}</dd>
+
+          {% if object.tags.exists %}
+          <dt><i class="bi bi-tags"></i> タグ</dt>
+          <dd>
+            {% for tag in object.tags.all %}
+              <span class="badge-tag">{{ tag.name }}</span>
+            {% endfor %}
+          </dd>
+          {% endif %}
+        </dl>
+      </div>
+    </div>
+
+    <div class="d-flex gap-2 mt-3">
+      <a href="{% url 'study_management:list' %}" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left"></i> 一覧に戻る
+      </a>
+      <a href="{% url 'study_management:edit' object.pk %}" class="btn btn-outline-primary ms-auto">
+        <i class="bi bi-pencil"></i> 編集する
+      </a>
+      <a href="{% url 'study_management:delete' object.pk %}" class="btn btn-outline-danger">
+        <i class="bi bi-trash"></i> 削除する
+      </a>
+    </div>
+  </div>
+</div>
+{% endblock %}

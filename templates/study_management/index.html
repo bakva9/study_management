@@ -1,24 +1,226 @@
 {% extends "base.html" %}
 
-{% block header %}
-{% endblock  %}
+{% block title %}ホーム - 学習進捗管理アプリ{% endblock %}
 
 {% block content %}
-    {% if user.is_authenticated %}
-        <div>マイページ</div>
-    {% else %}
-        <div>メインページ</div>
-    {% endif %}
+{% if user.is_authenticated %}
+  <div class="welcome-section">
+    <div class="row align-items-center">
+      <div class="col-md-8">
+        <h2>ようこそ、{{ user.name }}さん</h2>
+        <p class="mb-md-0 opacity-75">今日も学習を記録して、成長を実感しましょう。</p>
+      </div>
+      <div class="col-md-4 text-md-end mt-3 mt-md-0">
+        <a href="{% url 'study_management:register' %}" class="btn btn-light btn-lg">
+          <i class="bi bi-plus-circle"></i> 学習を記録する
+        </a>
+      </div>
+    </div>
+  </div>
 
-    {% if user.is_authenticated %}
-        <div>ようこそ！{{ user.name }}</div>
-        <a href="{% url "study_management:list" %}" class="btn btn-primary">記録一覧</a>
-        <form method="post" action="{% url 'accounts:logout' %}">
-            {% csrf_token %}
-            <button type="submit" class="btn btn-primary">ログアウト</button>
-        </form>
-    {% else %}
-        <a href="{% url "accounts:signup" %}" class="btn btn-primary">ユーザー登録</a>
-        <a href="{% url "accounts:login" %}" class="btn btn-primary">ログイン</a>
-    {% endif %}
-{% endblock  %}
+  <!-- Statistics Cards -->
+  <div class="row g-4 mb-4">
+    <div class="col-md-3">
+      <div class="card stat-card" style="border-left-color: var(--primary-color);">
+        <div class="card-body d-flex align-items-center">
+          <div class="stat-icon me-3" style="background-color: rgba(67, 97, 238, 0.1); color: var(--primary-color);">
+            <i class="bi bi-clock-history"></i>
+          </div>
+          <div>
+            <div class="stat-label">総学習時間</div>
+            <div class="stat-value">{{ total_hours }}<small class="fs-6 fw-normal">h</small></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card stat-card" style="border-left-color: var(--success-color);">
+        <div class="card-body d-flex align-items-center">
+          <div class="stat-icon me-3" style="background-color: rgba(6, 214, 160, 0.1); color: var(--success-color);">
+            <i class="bi bi-calendar-week"></i>
+          </div>
+          <div>
+            <div class="stat-label">今週の学習</div>
+            <div class="stat-value">{{ week_hours }}<small class="fs-6 fw-normal">h</small></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card stat-card" style="border-left-color: var(--warning-color);">
+        <div class="card-body d-flex align-items-center">
+          <div class="stat-icon me-3" style="background-color: rgba(255, 209, 102, 0.1); color: var(--warning-color);">
+            <i class="bi bi-journal-check"></i>
+          </div>
+          <div>
+            <div class="stat-label">総記録数</div>
+            <div class="stat-value">{{ total_count }}<small class="fs-6 fw-normal">件</small></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card stat-card" style="border-left-color: var(--accent-color);">
+        <div class="card-body d-flex align-items-center">
+          <div class="stat-icon me-3" style="background-color: rgba(247, 37, 133, 0.1); color: var(--accent-color);">
+            <i class="bi bi-fire"></i>
+          </div>
+          <div>
+            <div class="stat-label">連続学習</div>
+            <div class="stat-value">{{ streak }}<small class="fs-6 fw-normal">日</small></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Current Month Goal -->
+  {% if current_goal %}
+  <div class="card mb-4">
+    <div class="card-body">
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <h5 class="card-title mb-0">
+          <i class="bi bi-bullseye"></i> {{ current_goal.title }}
+        </h5>
+        <span class="text-muted">{{ goal_current_hours }} / {{ current_goal.target_hours }} 時間</span>
+      </div>
+      <div class="progress" style="height: 12px; border-radius: 6px;">
+        <div class="progress-bar progress-bar-striped progress-bar-animated
+          {% if goal_progress >= 100 %}bg-success{% elif goal_progress >= 50 %}bg-primary{% else %}bg-warning{% endif %}"
+          style="width: {{ goal_progress }}%;">
+          {{ goal_progress }}%
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- Heatmap & Category Chart -->
+  <div class="row g-4 mb-4">
+    <div class="col-lg-8">
+      <div class="card h-100">
+        <div class="card-body">
+          <h5 class="card-title mb-3">
+            <i class="bi bi-grid-3x3-gap"></i> 学習ヒートマップ
+          </h5>
+          <div class="heatmap-container">
+            <div class="heatmap-wrapper">
+              <div class="heatmap-day-labels">
+                <div class="heatmap-day-label"></div>
+                <div class="heatmap-day-label">月</div>
+                <div class="heatmap-day-label"></div>
+                <div class="heatmap-day-label">水</div>
+                <div class="heatmap-day-label"></div>
+                <div class="heatmap-day-label">金</div>
+                <div class="heatmap-day-label"></div>
+              </div>
+              <div class="heatmap-grid-area">
+                <div class="heatmap-months" style="grid-template-columns: repeat({{ heatmap_num_weeks }}, 16px);">
+                  {% for ml in heatmap_month_labels %}
+                    <span class="heatmap-month-label" style="grid-column: {{ ml.week_index|add:1 }};">{{ ml.label }}</span>
+                  {% endfor %}
+                </div>
+                <div class="heatmap-grid" style="grid-template-columns: repeat({{ heatmap_num_weeks }}, 13px);">
+                  {% for row in heatmap_rows %}
+                    {% for cell in row %}
+                      {% if cell.is_future %}
+                        <div class="heatmap-cell heatmap-cell-future"></div>
+                      {% else %}
+                        <div class="heatmap-cell"
+                             data-level="{{ cell.level }}"
+                             data-date="{{ cell.date_str }}"
+                             data-hours="{{ cell.hours }}"
+                             title="{{ cell.date_str }}: {{ cell.hours }}時間">
+                        </div>
+                      {% endif %}
+                    {% endfor %}
+                  {% endfor %}
+                </div>
+              </div>
+            </div>
+            <div class="heatmap-legend">
+              <span class="heatmap-legend-label">少</span>
+              <div class="heatmap-cell" data-level="0"></div>
+              <div class="heatmap-cell" data-level="1"></div>
+              <div class="heatmap-cell" data-level="2"></div>
+              <div class="heatmap-cell" data-level="3"></div>
+              <div class="heatmap-cell" data-level="4"></div>
+              <span class="heatmap-legend-label">多</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-4">
+      <div class="card h-100">
+        <div class="card-body">
+          <h5 class="card-title mb-3">
+            <i class="bi bi-pie-chart"></i> カテゴリ別学習時間
+          </h5>
+          <canvas id="categoryChart" height="220"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+{% else %}
+  <div class="text-center py-5">
+    <h1 class="display-5 fw-bold mb-3">学習進捗管理アプリ</h1>
+    <p class="lead text-muted mb-4">日々の学習を記録して、成長を可視化しましょう。</p>
+    <div class="d-flex justify-content-center gap-3">
+      <a href="{% url 'accounts:signup' %}" class="btn btn-primary btn-lg">
+        <i class="bi bi-person-plus"></i> ユーザー登録
+      </a>
+      <a href="{% url 'accounts:login' %}" class="btn btn-outline-primary btn-lg">
+        <i class="bi bi-box-arrow-in-right"></i> ログイン
+      </a>
+    </div>
+  </div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+{% if user.is_authenticated %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const labels = {{ category_chart_labels|safe }};
+  const data = {{ category_chart_data|safe }};
+  const colors = [
+    '#4361ee', '#7209b7', '#f72585', '#06d6a0', '#ffd166',
+    '#ef476f', '#118ab2', '#073b4c', '#8338ec', '#ff6b6b'
+  ];
+
+  if (labels.length > 0) {
+    new Chart(document.getElementById('categoryChart'), {
+      type: 'doughnut',
+      data: {
+        labels: labels,
+        datasets: [{
+          data: data,
+          backgroundColor: colors.slice(0, labels.length),
+          borderWidth: 0,
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: {
+          legend: { position: 'bottom', labels: { padding: 12, font: { size: 12 } } },
+          tooltip: {
+            callbacks: {
+              label: function(ctx) {
+                return ctx.label + ': ' + ctx.parsed + '時間';
+              }
+            }
+          }
+        }
+      }
+    });
+  } else {
+    document.getElementById('categoryChart').parentElement.innerHTML +=
+      '<p class="text-muted text-center mt-3">データがありません</p>';
+  }
+});
+</script>
+{% endif %}
+{% endblock %}

@@ -1,2 +1,8 @@
 venv
 db.sqlite3
+.claude
+CLAUDE.md
+plan/
+__pycache__/
+*.pyc
+.DS_Store

@@ -1,20 +1,96 @@
 {% load django_bootstrap5 %}
+{% load static %}
 
 <!doctype html>
-<html lang="en">
+<html lang="ja">
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>学習進捗管理アプリ</title>
+    <title>{% block title %}学習進捗管理アプリ{% endblock %}</title>
     {% bootstrap_css %}
-    {% bootstrap_javascript %}
-  </head>  
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+  </head>
   <body>
 
-    {% block header %}
-    {% endblock header %}
+    <nav class="navbar navbar-expand-lg navbar-dark navbar-custom">
+      <div class="container">
+        <a class="navbar-brand" href="{% url 'study_management:index' %}">
+          <i class="bi bi-book"></i> 学習進捗管理
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+          {% if user.is_authenticated %}
+          <ul class="navbar-nav me-auto">
+            <li class="nav-item">
+              <a class="nav-link" href="{% url 'study_management:index' %}"><i class="bi bi-house"></i> ホーム</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="{% url 'study_management:list' %}"><i class="bi bi-journal-text"></i> 記録一覧</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="{% url 'study_management:register' %}"><i class="bi bi-plus-circle"></i> 新規記録</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="{% url 'study_management:timer' %}"><i class="bi bi-stopwatch"></i> タイマー</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="{% url 'study_management:goal_list' %}"><i class="bi bi-bullseye"></i> 目標</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="{% url 'study_management:report' %}"><i class="bi bi-bar-chart"></i> レポート</a>
+            </li>
+          </ul>
+          <ul class="navbar-nav">
+            <li class="nav-item d-flex align-items-center">
+              <span class="nav-link text-white-50"><i class="bi bi-person-circle"></i> {{ user.name }}</span>
+            </li>
+            <li class="nav-item">
+              <form method="post" action="{% url 'accounts:logout' %}" class="d-inline">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-outline-light btn-sm ms-2">ログアウト</button>
+              </form>
+            </li>
+          </ul>
+          {% else %}
+          <ul class="navbar-nav ms-auto">
+            <li class="nav-item">
+              <a class="nav-link" href="{% url 'accounts:login' %}"><i class="bi bi-box-arrow-in-right"></i> ログイン</a>
+            </li>
+            <li class="nav-item">
+              <a class="btn btn-outline-light btn-sm ms-2 mt-1" href="{% url 'accounts:signup' %}">ユーザー登録</a>
+            </li>
+          </ul>
+          {% endif %}
+        </div>
+      </div>
+    </nav>
 
-    {% block content %}
-    {% endblock content %}
+    <main class="main-content">
+      <div class="container">
+        {% if messages %}
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+          {{ message }}
+          <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        {% endfor %}
+        {% endif %}
+
+        {% block content %}
+        {% endblock content %}
+      </div>
+    </main>
+
+    <footer class="footer">
+      <div class="container text-center">
+        <span>&copy; 2026 学習進捗管理アプリ</span>
+      </div>
+    </footer>
+
+    {% bootstrap_javascript %}
+    {% block extra_js %}{% endblock %}
   </body>
 </html>

@@ -1,22 +1,53 @@
 {% extends "base.html" %}
 
-{% block header %}
-{% endblock header %}
+{% block title %}記録削除 - 学習進捗管理アプリ{% endblock %}
 
 {% block content %}
-<div>
-    <p>この記録を削除してよろしいですか？</p>
-    <p>タイトル：{{ object.title}}</p>
-    <p>学習内容：{{ object.content}}</p>
-    <p>学習メモ：{{ object.memo}}</p>
-    <p>学習時間：{{ object.duration}}</p>
-    <p>学習日：{{ object.date}}</p>
+<div class="page-header">
+  <h1><i class="bi bi-trash"></i> 記録の削除</h1>
 </div>
-<form method="POST" action="{% url "study_management:delete" object.pk%}">
-    {% csrf_token %}
-    <button type="submit" class="btn btn-primary">削除</button>
-</form>
-<a href="{% url "study_management:list" %}">戻る</a>
-{% endblock content %}
 
+<div class="row">
+  <div class="col-lg-8">
+    <div class="delete-warning mb-4">
+      <h5 class="text-danger mb-3">
+        <i class="bi bi-exclamation-triangle"></i> この記録を削除してもよろしいですか？
+      </h5>
+      <p class="text-muted mb-0">この操作は取り消せません。</p>
+    </div>
 
+    <div class="card">
+      <div class="card-header bg-white py-3">
+        <h5 class="mb-0">{{ object.title }}</h5>
+      </div>
+      <div class="card-body p-4">
+        <dl class="detail-list">
+          <dt><i class="bi bi-card-text"></i> 学習内容</dt>
+          <dd>{{ object.content }}</dd>
+
+          <dt><i class="bi bi-sticky"></i> 学習メモ</dt>
+          <dd>{{ object.memo }}</dd>
+
+          <dt><i class="bi bi-clock"></i> 学習時間</dt>
+          <dd>{{ object.duration }} 時間</dd>
+
+          <dt><i class="bi bi-calendar-event"></i> 学習日</dt>
+          <dd>{{ object.date|date:"Y年m月d日" }}</dd>
+        </dl>
+      </div>
+    </div>
+
+    <div class="d-flex gap-2 mt-3">
+      <form method="POST" action="{% url 'study_management:delete' object.pk %}">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-danger">
+          <i class="bi bi-trash"></i> 削除する
+        </button>
+      </form>
+      <a href="{% url 'study_management:list' %}" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left"></i> 戻る
+      </a>
+    </div>
+  </div>
+</div>
+{% endblock %}

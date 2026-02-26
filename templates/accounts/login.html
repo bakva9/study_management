@@ -1,23 +1,40 @@
 {% extends "base.html" %}
 
-{% block header %}
-{% endblock  %}
+{% block title %}ログイン - 学習進捗管理アプリ{% endblock %}
 
 {% block content %}
-    <title>ログイン</title>
-    <form method="POST">
-        {% csrf_token %}
-        {{ form.non_field_errors}}
-        {% for fields in form  %}
-            {{ fields.label }}
-            {{ fields }}
-            {{ fields.errors}}
-            <br>
-        {% endfor %}
-        <div>
-            <button type="submit" class="btn btn-primary">ログイン</button>
-            <a href="{% url "accounts:signup" %}" class="btn btn-primary">初めて利用する方はこちら</a>
-        </div>
-    </form>
-{% endblock  %}
+<div class="auth-card mt-4">
+  <div class="text-center mb-4">
+    <h1 class="h3 fw-bold"><i class="bi bi-box-arrow-in-right"></i> ログイン</h1>
+    <p class="text-muted">アカウント情報を入力してください。</p>
+  </div>
 
+  <div class="card">
+    <div class="card-body p-4">
+      <form method="POST">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+        {% for field in form %}
+        <div class="mb-3">
+          <label for="{{ field.id_for_label }}" class="form-label">{{ field.label }}</label>
+          {{ field }}
+          {% if field.errors %}
+          <div class="invalid-feedback d-block">{{ field.errors.0 }}</div>
+          {% endif %}
+        </div>
+        {% endfor %}
+        <button type="submit" class="btn btn-primary w-100 mt-2">
+          <i class="bi bi-box-arrow-in-right"></i> ログイン
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <div class="text-center mt-3">
+    <p class="text-muted">
+      アカウントをお持ちでない方は
+      <a href="{% url 'accounts:signup' %}" class="text-decoration-none">こちらから登録</a>
+    </p>
+  </div>
+</div>
+{% endblock %}

@@ -1,9 +1,16 @@
 {% extends "base.html" %}
 
-{% block header %}
-{% endblock header %}
+{% block title %}ログアウト - 学習進捗管理アプリ{% endblock %}
 
 {% block content %}
-<h1>ログアウトしました</h1>
-<a href="{% url "accounts:login" %}" class="btn btn-primary">ログインする</a>
-{% endblock content %}
+<div class="text-center py-5">
+  <div class="mb-4">
+    <i class="bi bi-check-circle" style="font-size: 4rem; color: var(--success-color);"></i>
+  </div>
+  <h2 class="fw-bold mb-3">ログアウトしました</h2>
+  <p class="text-muted mb-4">ご利用ありがとうございました。</p>
+  <a href="{% url 'accounts:login' %}" class="btn btn-primary btn-lg">
+    <i class="bi bi-box-arrow-in-right"></i> 再度ログインする
+  </a>
+</div>
+{% endblock %}

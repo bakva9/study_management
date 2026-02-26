@@ -1,17 +1,102 @@
 {% extends "base.html" %}
 
-{% block header %}
-    <title>学習記録一覧</title>
-{% endblock  %}
+{% block title %}学習記録一覧 - 学習進捗管理アプリ{% endblock %}
 
 {% block content %}
-    {% for record in object_list %}
-    <p>
-        {{ record.date }}
-        <a href="{% url "study_management:detail" record.pk%} ">{{ record.title }}</a>
-        <a href="{% url "study_management:delete" record.pk %}">削除</a>
-    </p>
-    {% endfor %}
-    <a href="{% url "study_management:register" %}" class="btn btn-primary">学習を記録する</a><br>
-    <a href="{% url 'study_management:index' %}">戻る</a>
-{% endblock  %}
+<div class="page-header d-flex justify-content-between align-items-center">
+  <div>
+    <h1><i class="bi bi-journal-text"></i> 学習記録一覧</h1>
+    <p>これまでの学習記録を確認できます。</p>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{% url 'study_management:export' %}" class="btn btn-outline-secondary">
+      <i class="bi bi-download"></i> CSV出力
+    </a>
+    <a href="{% url 'study_management:register' %}" class="btn btn-primary">
+      <i class="bi bi-plus-circle"></i> 新規記録
+    </a>
+  </div>
+</div>
+
+<!-- Category Filter -->
+{% if categories %}
+<div class="mb-3 d-flex flex-wrap gap-2">
+  <a href="{% url 'study_management:list' %}"
+     class="btn btn-sm {% if not current_category %}btn-primary{% else %}btn-outline-primary{% endif %}">
+    すべて
+  </a>
+  {% for cat in categories %}
+  <a href="{% url 'study_management:list' %}?category={{ cat }}"
+     class="btn btn-sm {% if current_category == cat %}btn-primary{% else %}btn-outline-primary{% endif %}">
+    {{ cat }}
+  </a>
+  {% endfor %}
+</div>
+{% endif %}
+
+{% if object_list %}
+<div class="card table-custom">
+  <div class="table-responsive">
+    <table class="table table-hover mb-0">
+      <thead>
+        <tr>
+          <th>学習日</th>
+          <th>タイトル</th>
+          <th>カテゴリ</th>
+          <th>学習時間</th>
+          <th>タグ</th>
+          <th class="text-end">操作</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for record in object_list %}
+        <tr>
+          <td>{{ record.date|date:"Y/m/d" }}</td>
+          <td>
+            <a href="{% url 'study_management:detail' record.pk %}" class="text-decoration-none fw-medium">
+              {{ record.title }}
+            </a>
+          </td>
+          <td><span class="badge-category">{{ record.category }}</span></td>
+          <td>{{ record.duration }} 時間</td>
+          <td>
+            {% for tag in record.tags.all %}
+              <span class="badge-tag">{{ tag.name }}</span>
+            {% endfor %}
+          </td>
+          <td class="text-end text-nowrap">
+            <a href="{% url 'study_management:detail' record.pk %}" class="btn btn-outline-primary btn-sm">
+              <i class="bi bi-eye"></i>
+            </a>
+            <a href="{% url 'study_management:edit' record.pk %}" class="btn btn-outline-secondary btn-sm">
+              <i class="bi bi-pencil"></i>
+            </a>
+            <a href="{% url 'study_management:delete' record.pk %}" class="btn btn-outline-danger btn-sm">
+              <i class="bi bi-trash"></i>
+            </a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% else %}
+<div class="card">
+  <div class="card-body empty-state">
+    <div class="empty-state-icon"><i class="bi bi-journal-x"></i></div>
+    <h5>{% if current_category %}「{{ current_category }}」の記録がありません{% else %}まだ学習記録がありません{% endif %}</h5>
+    <p class="text-muted">最初の記録を作成して、学習の一歩を踏み出しましょう。</p>
+    <a href="{% url 'study_management:register' %}" class="btn btn-primary">
+      <i class="bi bi-plus-circle"></i> 学習を記録する
+    </a>
+  </div>
+</div>
+{% endif %}
+
+<div class="mt-3">
+  <a href="{% url 'study_management:index' %}" class="btn btn-outline-secondary">
+    <i class="bi bi-arrow-left"></i> ホームに戻る
+  </a>
+</div>
+{% endblock %}

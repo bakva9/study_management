@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+
+{% block title %}学習タイマー - 学習進捗管理アプリ{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1><i class="bi bi-stopwatch"></i> 学習タイマー</h1>
+  <p>タイマーで学習時間を計測し、そのまま記録できます。</p>
+</div>
+
+<div class="row justify-content-center">
+  <div class="col-lg-6">
+    <div class="card">
+      <div class="card-body text-center p-5">
+        <div class="timer-display" id="timerDisplay">00:00:00</div>
+        <div class="timer-sub text-muted mb-4" id="timerHours">0.0 時間</div>
+
+        <div class="d-flex justify-content-center gap-3">
+          <button class="btn btn-success btn-lg" id="btnStart" onclick="startTimer()">
+            <i class="bi bi-play-fill"></i> 開始
+          </button>
+          <button class="btn btn-warning btn-lg" id="btnPause" onclick="pauseTimer()" style="display:none;">
+            <i class="bi bi-pause-fill"></i> 一時停止
+          </button>
+          <button class="btn btn-primary btn-lg" id="btnResume" onclick="resumeTimer()" style="display:none;">
+            <i class="bi bi-play-fill"></i> 再開
+          </button>
+          <button class="btn btn-danger btn-lg" id="btnReset" onclick="resetTimer()" style="display:none;">
+            <i class="bi bi-stop-fill"></i> リセット
+          </button>
+        </div>
+
+        <div class="mt-4 pt-3 border-top" id="recordSection" style="display:none;">
+          <p class="text-muted mb-3">計測した時間で学習記録を作成しますか？</p>
+          <a id="recordLink" href="#" class="btn btn-primary btn-lg">
+            <i class="bi bi-journal-plus"></i> この時間で記録する
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  let timerInterval = null;
+  let elapsedSeconds = 0;
+  let isRunning = false;
+
+  const display = document.getElementById('timerDisplay');
+  const hoursDisplay = document.getElementById('timerHours');
+  const btnStart = document.getElementById('btnStart');
+  const btnPause = document.getElementById('btnPause');
+  const btnResume = document.getElementById('btnResume');
+  const btnReset = document.getElementById('btnReset');
+  const recordSection = document.getElementById('recordSection');
+  const recordLink = document.getElementById('recordLink');
+
+  function updateDisplay() {
+    const h = Math.floor(elapsedSeconds / 3600);
+    const m = Math.floor((elapsedSeconds % 3600) / 60);
+    const s = elapsedSeconds % 60;
+    display.textContent =
+      String(h).padStart(2, '0') + ':' +
+      String(m).padStart(2, '0') + ':' +
+      String(s).padStart(2, '0');
+    hoursDisplay.textContent = (elapsedSeconds / 3600).toFixed(1) + ' 時間';
+  }
+
+  function startTimer() {
+    isRunning = true;
+    timerInterval = setInterval(function() {
+      elapsedSeconds++;
+      updateDisplay();
+    }, 1000);
+    btnStart.style.display = 'none';
+    btnPause.style.display = '';
+    btnReset.style.display = '';
+    btnResume.style.display = 'none';
+    recordSection.style.display = 'none';
+  }
+
+  function pauseTimer() {
+    isRunning = false;
+    clearInterval(timerInterval);
+    btnPause.style.display = 'none';
+    btnResume.style.display = '';
+
+    if (elapsedSeconds > 0) {
+      const hours = (elapsedSeconds / 3600).toFixed(1);
+      const today = new Date().toISOString().slice(0, 10);
+      recordLink.href = "{% url 'study_management:register' %}?duration=" + hours + "&date=" + today;
+      recordSection.style.display = '';
+    }
+  }
+
+  function resumeTimer() {
+    startTimer();
+  }
+
+  function resetTimer() {
+    clearInterval(timerInterval);
+    isRunning = false;
+    elapsedSeconds = 0;
+    updateDisplay();
+    btnStart.style.display = '';
+    btnPause.style.display = 'none';
+    btnResume.style.display = 'none';
+    btnReset.style.display = 'none';
+    recordSection.style.display = 'none';
+  }
+</script>
+{% endblock %}

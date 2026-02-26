@@ -38,8 +38,6 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'study_management.apps.StudyManagementConfig',
-    'crispy_forms',
-    'crispy_bootstrap5',
     'django_bootstrap5',
 ]
 
